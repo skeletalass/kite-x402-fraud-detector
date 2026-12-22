@@ -32,6 +32,13 @@ export interface AgentConfig {
   timeoutMs: number;
 }
 
+/**
+ * Lifecycle states of an {@link ExecutionRecord}.
+ *
+ * - `PENDING`: execution recorded, receipt not yet verified.
+ * - `VERIFIED`: receipt validated against the on-chain payment.
+ * - `FAILED`: verification or settlement did not complete.
+ */
 export type RecordStatus = "PENDING" | "VERIFIED" | "FAILED";
 
 export interface ExecutionRecord {
