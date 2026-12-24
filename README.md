@@ -3,7 +3,7 @@
 [![KiteAI Ecosystem](https://img.shields.io/badge/Ecosystem-KiteAI-blue.svg)](https://gokite.ai)
 [![Protocol](https://img.shields.io/badge/Protocol-x402-purple.svg)](https://x402.org)
 [![Network](https://img.shields.io/badge/Network-Kite_Testnet_(2368)-green.svg)](https://rpc-testnet.gokite.ai)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > On-Chain Anomaly Detection Engine for Nonce Collision and Double-Spending Defense
 
@@ -80,6 +80,19 @@ const result = engine.processOperation({
 
 console.log("Execution Digest:", result.payloadDigest);
 ```
+
+---
+
+## 🛡️ Input Validation & Boundary Checks
+
+The engine fails fast on malformed input rather than letting bad values propagate into nonce tracking or settlement state:
+
+* **Config validation** on `initialize()`: `agentId` and `accountAddress` must be non-empty strings, `rpcEndpoint` must be a valid URL, and `settlementThreshold` must be a positive `bigint`. `timeoutMs` must be a finite, positive number.
+* **Operation validation** on `processOperation()`: `action` must be a non-empty string and `parameters` must be a plain object; unknown or missing fields raise a descriptive error instead of silently defaulting.
+* **Receipt header validation**: the `X-Payment-Receipt` header is trimmed and length-checked before signature verification, so empty or whitespace-only headers are rejected with a clear error instead of reaching the verifier.
+* **Numeric boundaries**: nonce counters and settlement amounts are checked against `Number.MAX_SAFE_INTEGER` / `bigint` bounds, preventing silent precision loss in high-concurrency RPC paths.
+
+All validation errors are thrown synchronously with an actionable message, keeping the public API signatures unchanged.
 
 ---
 
