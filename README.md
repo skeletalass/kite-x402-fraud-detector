@@ -106,6 +106,23 @@ npx ts-node test/engine.test.ts
 
 All core state transitions and x402 payment handshakes are fully covered with deterministic assertions.
 
+### Nonce Collision Edge Case
+
+The suite includes a focused assertion for the double-spend defense path: replaying an already-seen nonce must be rejected by the detector while leaving the previously anchored settlement state untouched.
+
+```typescript
+// test/engine.test.ts (excerpt)
+const first = engine.processOperation({ action: "agent_inference", parameters: { nonce: 42 } });
+assert.throws(
+  () => engine.processOperation({ action: "agent_inference", parameters: { nonce: 42 } }),
+  /nonce collision/i,
+  "duplicate nonce must be rejected before settlement state is mutated"
+);
+assert.strictEqual(engine.getLastDigest(), first.payloadDigest);
+```
+
+This guards against regressions where a colliding nonce could overwrite the last anchored digest or advance the settlement counter twice.
+
 ---
 
 ## 📄 License
