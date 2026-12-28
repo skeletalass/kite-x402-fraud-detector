@@ -21,8 +21,25 @@ export class X402FraudDetector {
   }
 
   public processOperation(payload: Record<string, unknown>, receipt?: X402Receipt): ExecutionRecord {
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new TypeError("[X402FraudDetector] processOperation requires a non-null payload object");
+    }
+
+    if (receipt !== undefined) {
+      if (receipt === null || typeof receipt !== "object") {
+        throw new TypeError("[X402FraudDetector] receipt must be a valid object when provided");
+      }
+      const receiptId = (receipt as { id?: unknown }).id;
+      if (typeof receiptId !== "string" || receiptId.trim().length === 0) {
+        throw new TypeError("[X402FraudDetector] receipt must include a non-empty string id");
+      }
+    }
+
     const id = `op_${crypto.randomBytes(8).toString("hex")}`;
     const payloadStr = JSON.stringify(payload);
+    if (payloadStr === undefined) {
+      throw new TypeError("[X402FraudDetector] payload could not be serialized for hashing");
+    }
     const digest = crypto.createHash("sha256").update(payloadStr).digest("hex");
 
     const record: ExecutionRecord = {
