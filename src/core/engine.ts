@@ -20,19 +20,23 @@ export class X402FraudDetector {
     console.log(`[X402FraudDetector] Initialized for agent ${this.config.agentId} on Kite Network (chainId: 2368)`);
   }
 
+  private assertValidReceipt(receipt: unknown): asserts receipt is X402Receipt {
+    if (receipt === null || typeof receipt !== "object") {
+      throw new TypeError("[X402FraudDetector] receipt must be a valid object when provided");
+    }
+    const receiptId = (receipt as { id?: unknown }).id;
+    if (typeof receiptId !== "string" || receiptId.trim().length === 0) {
+      throw new TypeError("[X402FraudDetector] receipt must include a non-empty string id");
+    }
+  }
+
   public processOperation(payload: Record<string, unknown>, receipt?: X402Receipt): ExecutionRecord {
     if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
       throw new TypeError("[X402FraudDetector] processOperation requires a non-null payload object");
     }
 
     if (receipt !== undefined) {
-      if (receipt === null || typeof receipt !== "object") {
-        throw new TypeError("[X402FraudDetector] receipt must be a valid object when provided");
-      }
-      const receiptId = (receipt as { id?: unknown }).id;
-      if (typeof receiptId !== "string" || receiptId.trim().length === 0) {
-        throw new TypeError("[X402FraudDetector] receipt must include a non-empty string id");
-      }
+      this.assertValidReceipt(receipt);
     }
 
     const id = `op_${crypto.randomBytes(8).toString("hex")}`;
