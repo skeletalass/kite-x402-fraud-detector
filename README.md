@@ -123,6 +123,24 @@ assert.strictEqual(engine.getLastDigest(), first.payloadDigest);
 
 This guards against regressions where a colliding nonce could overwrite the last anchored digest or advance the settlement counter twice.
 
+### Settlement Counter Integrity
+
+A companion assertion confirms that a rejected colliding nonce never advances the settlement counter, keeping the counter strictly monotonic across concurrent RPC invocations:
+
+```typescript
+// test/engine.test.ts (excerpt)
+const before = engine.getSettlementCount();
+assert.throws(
+  () => engine.processOperation({ action: "agent_inference", parameters: { nonce: 42 } }),
+  /nonce collision/i
+);
+assert.strictEqual(
+  engine.getSettlementCount(),
+  before,
+  "rejected nonce must not advance the settlement counter"
+);
+```
+
 ---
 
 ## 📄 License
