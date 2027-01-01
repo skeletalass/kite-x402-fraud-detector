@@ -92,6 +92,17 @@ export interface ExecutionRecord {
 }
 
 /**
+ * Narrows an arbitrary value to a plain object candidate for structural
+ * validation.
+ *
+ * @param value - Untrusted value to inspect.
+ * @returns `true` when `value` is a non-null object.
+ */
+function isObjectCandidate(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+/**
  * Type guard for {@link RecordStatus}.
  *
  * Validates that an arbitrary value is one of the known execution record
@@ -117,11 +128,11 @@ export function isRecordStatus(value: unknown): value is RecordStatus {
  * @returns `true` when all required fields are present with the expected types.
  */
 export function isX402Receipt(value: unknown): value is X402Receipt {
-  if (typeof value !== "object" || value === null) {
+  if (!isObjectCandidate(value)) {
     return false;
   }
 
-  const candidate = value as Record<string, unknown>;
+  const candidate = value;
 
   return (
     typeof candidate.receiptId === "string" &&
@@ -149,11 +160,11 @@ export function isX402Receipt(value: unknown): value is X402Receipt {
 export function isX402PaymentRequirement(
   value: unknown
 ): value is X402PaymentRequirement {
-  if (typeof value !== "object" || value === null) {
+  if (!isObjectCandidate(value)) {
     return false;
   }
 
-  const candidate = value as Record<string, unknown>;
+  const candidate = value;
 
   return (
     candidate.scheme === "x402" &&
