@@ -103,6 +103,20 @@ function isObjectCandidate(value: unknown): value is Record<string, unknown> {
 }
 
 /**
+ * Checks that a value is a finite number, rejecting `NaN` and `±Infinity`.
+ *
+ * Untrusted JSON payloads can decode to non-finite numbers, which would
+ * otherwise slip past a bare `typeof === "number"` check and poison
+ * downstream expiry or block-height comparisons.
+ *
+ * @param value - Untrusted value to inspect.
+ * @returns `true` when `value` is a number and `Number.isFinite(value)`.
+ */
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+/**
  * Type guard for {@link RecordStatus}.
  *
  * Validates that an arbitrary value is one of the known execution record
@@ -140,9 +154,9 @@ export function isX402Receipt(value: unknown): value is X402Receipt {
     typeof candidate.payee === "string" &&
     typeof candidate.amount === "bigint" &&
     typeof candidate.signature === "string" &&
-    typeof candidate.timestamp === "number" &&
+    isFiniteNumber(candidate.timestamp) &&
     (candidate.blockNumber === undefined ||
-      typeof candidate.blockNumber === "number")
+      isFiniteNumber(candidate.blockNumber))
   );
 }
 
@@ -170,11 +184,11 @@ export function isX402PaymentRequirement(
     candidate.scheme === "x402" &&
     (candidate.network === "kite-testnet" ||
       candidate.network === "kite-mainnet") &&
-    typeof candidate.chainId === "number" &&
+    isFiniteNumber(candidate.chainId) &&
     typeof candidate.payee === "string" &&
     typeof candidate.amount === "bigint" &&
     typeof candidate.tokenAddress === "string" &&
     typeof candidate.nonce === "string" &&
-    typeof candidate.expiry === "number"
+    isFiniteNumber(candidate.expiry)
   );
 }
